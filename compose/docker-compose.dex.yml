@@ -1,0 +1,25 @@
+# An OPTIONAL small identity provider for when you have none: Dex with a handful of static users.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.sso.yml -f docker-compose.dex.yml up -d
+#
+# .env: SSO_ISSUER=${PUBLIC_URL}/dex  SSO_CLIENT_ID=hugmesh-tuwunel  SSO_CLIENT_SECRET=<random>
+# Put your users in sso/dex.yaml (copy sso/dex.example.yaml; a bcrypt hash per user:
+#   htpasswd -bnBC 12 "" 'the-password' | tr -d ':\n'). Your reverse proxy must send ${PUBLIC_URL}/dex to port 5556.
+services:
+  dex:
+    image: ghcr.io/dexidp/dex:v2.41.1
+    restart: unless-stopped
+    command: ["dex", "serve", "/etc/dex/dex.yaml"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    environment:
+      SSO_CLIENT_ID: ${SSO_CLIENT_ID:?set SSO_CLIENT_ID in .env}
+      SSO_CLIENT_SECRET: ${SSO_CLIENT_SECRET:?set SSO_CLIENT_SECRET in .env}
+      PUBLIC_URL: ${PUBLIC_URL:?set PUBLIC_URL in .env}
+    volumes:
+      - ./sso/dex.yaml:/etc/dex/dex.yaml:ro
+      - dex-data:/var/dex
+    ports: ["127.0.0.1:5556:5556"]
+volumes:
+  dex-data:
