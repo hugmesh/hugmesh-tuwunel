@@ -32,6 +32,20 @@ capabilities, `no-new-privileges`. Only the web service is published, on `127.0.
 The web UI is [hugmesh-matrix-ui](https://github.com/hugmesh/hugmesh-matrix-ui)'s standalone build (`npm run build:standalone`),
 built into the web image from a pinned commit (`UI_REF` in `web/Dockerfile`).
 
+## Single sign-on (standalone)
+
+Sign people in with any OpenID Connect provider; nothing from the rest of HugMesh is needed.
+
+```
+docker compose -f compose/docker-compose.yml -f compose/docker-compose.sso.yml up -d
+```
+
+Set `PUBLIC_URL`, `SSO_ISSUER`, `SSO_CLIENT_ID` and `SSO_CLIENT_SECRET` in `.env` and register the client at your
+provider with the redirect URI `PUBLIC_URL/_matrix/client/unstable/login/sso/callback/SSO_CLIENT_ID`. Matrix apps then
+offer the sign-in button themselves; the provider shows its own sign-in page and, when someone is already signed in,
+only its Allow prompt. No provider yet? `compose/docker-compose.dex.yml` adds a small Dex with static users
+(`compose/sso/dex.example.yaml`). The overlay is documented at its top.
+
 ## Run it as a Tor onion service only
 
 For a server reachable **only** through Tor, with an address it creates for itself:
