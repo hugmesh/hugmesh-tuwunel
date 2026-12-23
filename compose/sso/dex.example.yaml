@@ -1,0 +1,17 @@
+# Copy to dex.yaml. Dex expands ${VARS} from its environment (see docker-compose.dex.yml).
+issuer: ${PUBLIC_URL}/dex
+storage: { type: sqlite3, config: { file: /var/dex/dex.db } }
+web: { http: 0.0.0.0:5556 }
+enablePasswordDB: true
+oauth2: { skipApprovalScreen: false }   # keep the Allow prompt
+staticClients:
+  - id: ${SSO_CLIENT_ID}
+    name: Matrix
+    secret: ${SSO_CLIENT_SECRET}
+    redirectURIs:
+      - ${PUBLIC_URL}/_matrix/client/unstable/login/sso/callback/${SSO_CLIENT_ID}
+staticPasswords:
+  - email: alice@example.org
+    username: alice
+    userID: 3f6c9a9e-0d1b-4a8e-9c3a-2c1f6f1a7b11
+    hash: "REPLACE-WITH-A-BCRYPT-HASH"

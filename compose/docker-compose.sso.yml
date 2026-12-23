@@ -1,0 +1,22 @@
+# Single sign-on for the homeserver, standalone: any OpenID Connect provider (Keycloak, Authentik, Casdoor,
+# Dex, Google, ...). Nothing from the rest of HugMesh is needed.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.sso.yml up -d
+#
+# .env additions:
+#   PUBLIC_URL=https://chat.example.org          the address people reach the homeserver on (also used below)
+#   SSO_ISSUER=https://idp.example.org/realms/x   the provider's issuer URL (its /.well-known/openid-configuration)
+#   SSO_CLIENT_ID=hugmesh-tuwunel                 register this client at the provider, with the redirect URI
+#   SSO_CLIENT_SECRET=...                         ${PUBLIC_URL}/_matrix/client/unstable/login/sso/callback/${SSO_CLIENT_ID}
+#   SSO_NAME=Sign in                              (optional) the button's label
+#   SSO_USER_CLAIM=preferred_username             (optional) the claim that becomes the Matrix user name
+#
+# Neither this file nor the image holds a secret; the client secret comes from .env.
+# The provider shows its own sign-in and consent page, so a person already signed in at the provider sees
+# only its Allow prompt. Matrix apps (NeoChat, Element, ...) find the button through the homeserver's
+# own `m.login.sso` flow; no front-door route is needed.
+services:
+  tuwunel:
+    environment:
+      TUWUNEL_IDENTITY_PROVIDER: >-
+        [{brand="${SSO_NAME:-Sign in}",client_id="${SSO_CLIENT_ID:?set SSO_CLIENT_ID in .env}",client_secret="${SSO_CLIENT_SECRET:?set SSO_CLIENT_SECRET in .env}",issuer_url="${SSO_ISSUER:?set SSO_ISSUER in .env}",callback_url="${PUBLIC_URL:?set PUBLIC_URL in .env}/_matrix/client/unstable/login/sso/callback/${SSO_CLIENT_ID}",default=true,scope=["openid","profile"],userid_claims=["${SSO_USER_CLAIM:-preferred_username}"],trusted=true,registration=true}]
